@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTAPRIME — Apoyo contable para pymes de Chile</title>
+  <style>
+    :root {
+      --green:     #10b981;
+      --green-dark:#065f46;
+      --green-mid: #059669;
+      --green-light:#d1fae5;
+      --dark:      #0f172a;
+      --gray:      #64748b;
+      --white:     #ffffff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6vw;
+      height: 70px;
+      background: rgba(8,14,25,0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 2px solid var(--green);
+      box-shadow: 0 4px 30px rgba(16,185,129,.25);
+      transition: background .3s;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+    .logo span {
+      color: var(--green);
+      text-shadow: 0 0 18px rgba(16,185,129,.7);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    nav ul a {
+      color: rgba(255,255,255,.8);
+      text-decoration: none;
+      font-size: .85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      position: relative;
+      padding-bottom: 4px;
+      transition: color .2s;
+    }
+    nav ul a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--green);
+      border-radius: 2px;
+      transition: width .25s;
+    }
+    nav ul a:hover { color: var(--green); }
+    nav ul a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--green), var(--green-mid));
+      color: var(--white) !important;
+      padding: .65rem 1.8rem;
+      border-radius: 50px;
+      font-weight: 700 !important;
+      letter-spacing: 1px;
+      box-shadow: 0 0 22px rgba(16,185,129,.45);
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover {
+      box-shadow: 0 0 38px rgba(16,185,129,.75) !important;
+      color: var(--white) !important;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 6vw 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(16,185,129,.18) 0%, transparent 70%),
+                  linear-gradient(160deg, #0f172a 0%, #0a2f20 100%);
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(16,185,129,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16,185,129,.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content { position: relative; max-width: 780px; }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(16,185,129,.15);
+      border: 1px solid rgba(16,185,129,.35);
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: .45rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .7s ease .2s forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp .8s ease .4s forwards;
+    }
+    .hero-title .accent { color: var(--green); }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      color: rgba(255,255,255,.65);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .8s ease .65s forwards;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .8s ease .85s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .9rem 2rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--white);
+      box-shadow: 0 0 30px rgba(16,185,129,.4);
+    }
+    .btn-primary:hover { box-shadow: 0 0 45px rgba(16,185,129,.6); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid rgba(255,255,255,.25);
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .4rem;
+      opacity: .5;
+      animation: bounce 2s infinite;
+    }
+    .scroll-indicator span { font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; }
+    .scroll-arrow { width: 18px; height: 18px; border-right: 2px solid var(--white); border-bottom: 2px solid var(--white); transform: rotate(45deg); }
+
+    /* ── SECTIONS COMMON ── */
+    section { padding: 7rem 6vw; }
+
+    .section-label {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-sub {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,.6);
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ── STATS STRIP ── */
+    #stats {
+      background: linear-gradient(90deg, var(--green-dark), #052e1a);
+      padding: 4rem 6vw;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 3rem;
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1;
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stat-label {
+      font-size: .9rem;
+      color: rgba(255,255,255,.7);
+      margin-top: .4rem;
+    }
+
+    /* ── SERVICES ── */
+    #servicios { background: #0f172a; }
+
+    .services-header { max-width: 560px; margin-bottom: 4rem; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .service-card {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      transition: border-color .3s, background .3s, transform .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(16,185,129,.08) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .service-card:hover { border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.05); transform: translateY(-6px); }
+    .service-card:hover::before { opacity: 1; }
+
+    .service-icon {
+      width: 56px; height: 56px;
+      background: rgba(16,185,129,.12);
+      border: 1px solid rgba(16,185,129,.25);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .service-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: .7rem;
+    }
+
+    .service-desc {
+      font-size: .92rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.65;
+    }
+
+    /* ── NOSOTROS ── */
+    #nosotros {
+      background: linear-gradient(160deg, #0a2f20 0%, #0f172a 100%);
+    }
+
+    .nosotros-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .nosotros-visual {
+      position: relative;
+    }
+
+    .nosotros-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(16,185,129,.2);
+      border-radius: 24px;
+      padding: 3rem;
+      position: relative;
+    }
+
+    .nosotros-card .big-icon {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .nosotros-card p {
+      color: rgba(255,255,255,.7);
+      line-height: 1.75;
+      font-size: 1rem;
+    }
+
+    .floating-badge {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      background: var(--green);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      font-weight: 700;
+      font-size: .95rem;
+      box-shadow: 0 10px 30px rgba(16,185,129,.4);
+    }
+
+    .values-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      margin-top: 2rem;
+    }
+
+    .value-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .value-dot {
+      width: 10px; height: 10px;
+      background: var(--green);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+      box-shadow: 0 0 12px rgba(16,185,129,.6);
+    }
+
+    .value-text strong { display: block; font-weight: 600; margin-bottom: .2rem; }
+    .value-text span { font-size: .9rem; color: rgba(255,255,255,.55); }
+
+    /* ── CONTACT ── */
+    #contacto { background: #0f172a; }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 1.3rem 1.5rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px;
+    }
+
+    .contact-item-icon {
+      width: 44px; height: 44px;
+      background: rgba(16,185,129,.12);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .contact-item-text strong { display: block; font-weight: 600; font-size: .85rem; color: rgba(255,255,255,.5); margin-bottom: .2rem; }
+    .contact-item-text span { font-size: 1rem; }
+
+    .wsp-card {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      border-radius: 24px;
+      padding: 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(37,211,102,.25);
+    }
+
+    .wsp-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+
+    .wsp-card h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: .7rem;
+    }
+
+    .wsp-card p {
+      font-size: .95rem;
+      color: rgba(255,255,255,.8);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .btn-wsp {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      background: var(--white);
+      color: #128C7E;
+      padding: 1rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    }
+    .btn-wsp:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0,0,0,.3); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080e19;
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 3rem 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo { font-size: 1.3rem; font-weight: 800; }
+    .footer-logo span { color: var(--green); }
+
+    footer p { font-size: .85rem; color: rgba(255,255,255,.4); }
+
+    /* ── FLOATING WSP BUTTON ── */
+    .wsp-float {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 200;
+      width: 60px; height: 60px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 6px 24px rgba(37,211,102,.5);
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      animation: pulse 2.5s infinite;
+    }
+    .wsp-float:hover { transform: scale(1.12); box-shadow: 0 10px 36px rgba(37,211,102,.7); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 6px 24px rgba(37,211,102,.5); }
+      50% { box-shadow: 0 6px 36px rgba(37,211,102,.8); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav ul { display: none; }
+      .nosotros-inner, .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .floating-badge { position: static; margin-top: 1.5rem; display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">CONTA<span>PRIME</span></div>
+    <ul>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#contacto" class="nav-cta">Contáctanos</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Especialistas en pymes · Chile</div>
+      <h1 class="hero-title">
+        Contabilidad que<br>impulsa tu <span class="accent">pyme</span>
+      </h1>
+      <p class="hero-sub">
+        En CONTAPRIME acompañamos a las pequeñas y medianas empresas de Chile con servicios contables y tributarios de calidad, a precios accesibles.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://wa.me/56942114501" class="btn btn-primary" target="_blank">
+          💬 Escríbenos por WhatsApp
+        </a>
+        <a href="#servicios" class="btn btn-outline">Ver servicios</a>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="stats-grid">
+      <div class="reveal">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Dedicación a pymes</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-number">📈</div>
+        <div class="stat-label">Optimización de resultados</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-number" style="font-size:2rem;letter-spacing:2px;background:linear-gradient(90deg,#10b981,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:none;filter:drop-shadow(0 0 12px rgba(16,185,129,.6))">CONTA<span style="-webkit-text-fill-color:#fff;font-weight:900">PRIME</span></div>
+        <div class="stat-label">Región del Maule, Chile</div>
+      </div>
+      <div class="reveal">
+        <div class="stat-number">💰</div>
+        <div class="stat-label">Precios accesibles</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="services-header reveal">
+      <div class="section-label">Nuestros servicios</div>
+      <h2 class="section-title">Todo lo que tu empresa necesita</h2>
+      <p class="section-sub">Soluciones contables y tributarias diseñadas para que tu pyme crezca sin preocupaciones.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal" style="transition-delay:.1s">
+        <div class="service-icon">📊</div>
+        <div class="service-title">Contabilidad</div>
+        <p class="service-desc">Llevamos la contabilidad de tu empresa de forma ordenada y al día, para que tú te concentres en tu negocio.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.2s">
+        <div class="service-icon">📈</div>
+        <div class="service-title">Diagnóstico y optimización empresarial</div>
+        <p class="service-desc">Analizamos tu negocio e identificamos oportunidades de optimización para aumentar tu rentabilidad.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.3s">
+        <div class="service-icon">👥</div>
+        <div class="service-title">Remuneraciones</div>
+        <p class="service-desc">Gestionamos las liquidaciones de sueldo, cotizaciones previsionales y todo lo relacionado con tu personal.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:.4s">
+        <div class="service-icon">🧾</div>
+        <div class="service-title">Asesorías tributarias</div>
+        <p class="service-desc">Te guiamos en el cumplimiento tributario, declaraciones del SII y planificación fiscal para tu empresa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOSOTROS -->
+  <section id="nosotros">
+    <div class="nosotros-inner">
+      <div class="nosotros-visual reveal-left">
+        <div class="nosotros-card">
+          <span class="big-icon" style="font-size:2.2rem;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#10b981,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 14px rgba(16,185,129,.7));display:block;margin-bottom:1.5rem">CONTA<span style="-webkit-text-fill-color:#fff">PRIME</span></span>
+          <p>Somos un equipo comprometido con el crecimiento de las pequeñas y medianas empresas chilenas. Entendemos los desafíos que enfrentan las pymes y trabajamos para ser un aliado confiable con soluciones reales y precios que se ajustan a tu realidad.</p>
+          <div class="floating-badge">Precios accesibles para pymes</div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="section-label">¿Por qué CONTAPRIME?</div>
+        <h2 class="section-title">Tu aliado contable de confianza</h2>
+        <p class="section-sub">Nos especializamos en pymes porque sabemos que cada empresa, por pequeña que sea, merece un servicio profesional.</p>
+        <div class="values-list">
+          <div class="value-item">
+            <div class="value-dot"></div>
+            <div class="value-text">
+              <strong>Precios accesibles</strong>
+              <span>Servicios de calidad sin que tu bolsillo sufra.</span>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-dot"></div>
+            <div class="value-text">
+              <strong>Atención personalizada</strong>
+              <span>Cada empresa es única y la tratamos como tal.</span>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-dot"></div>
+            <div class="value-text">
+              <strong>Experiencia en pymes</strong>
+              <span>Conocemos la realidad y los desafíos de las pequeñas empresas.</span>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-dot"></div>
+            <div class="value-text">
+              <strong>Respuesta rápida</strong>
+              <span>Siempre disponibles para resolver tus dudas.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="reveal" style="margin-bottom:4rem">
+      <div class="section-label">Contacto</div>
+      <h2 class="section-title">Hablemos de tu empresa</h2>
+      <p class="section-sub">Escríbenos directamente y te responderemos a la brevedad.</p>
+    </div>
+    <div class="contact-inner">
+      <div class="contact-info reveal-left">
+        <div class="contact-item">
+          <div class="contact-item-icon">📞</div>
+          <div class="contact-item-text">
+            <strong>Teléfono</strong>
+            <span>+56 9 4211 4501</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">💬</div>
+          <div class="contact-item-text">
+            <strong>WhatsApp</strong>
+            <span>+56 9 4211 4501</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">✉️</div>
+          <div class="contact-item-text">
+            <strong>Correo</strong>
+            <span><a href="mailto:contaprimecontacto@gmail.com" style="color:inherit;text-decoration:none;">contaprimecontacto@gmail.com</a></span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">🌎</div>
+          <div class="contact-item-text">
+            <strong>Cobertura</strong>
+            <span>Región del Maule, Chile</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">🕐</div>
+          <div class="contact-item-text">
+            <strong>Horario</strong>
+            <span>Lun–Vie, 9:00 – 18:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="wsp-card">
+          <span class="wsp-icon">💬</span>
+          <h3>¿Listo para empezar?</h3>
+          <p>Escríbenos por WhatsApp y cuéntanos sobre tu empresa. Te responderemos rápido y sin compromiso.</p>
+          <a href="https://wa.me/56942114501" class="btn-wsp" target="_blank">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M16 0C7.163 0 0 7.163 0 16c0 2.823.738 5.471 2.027 7.775L.047 32l8.444-2.211A15.94 15.94 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm8.27 22.98c-.344.967-2.007 1.847-2.757 1.966-.749.119-1.682.169-2.714-.17a24.7 24.7 0 01-2.458-.91c-4.328-1.87-7.152-6.228-7.37-6.52-.216-.292-1.766-2.349-1.766-4.479 0-2.13 1.117-3.178 1.512-3.615.394-.436.86-.545 1.147-.545.285 0 .572.003.82.015.263.013.617-.1.965.737.36.864 1.22 2.994 1.327 3.21.107.215.18.467.035.755-.143.287-.215.466-.43.717-.215.252-.452.563-.645.756-.215.215-.44.448-.188.878.25.43 1.114 1.838 2.39 2.977 1.64 1.46 3.024 1.912 3.454 2.127.43.215.68.18.93-.108.25-.286 1.076-1.254 1.363-1.684.286-.43.573-.358 1.003-.215.43.143 2.73 1.29 3.2 1.524.465.234.774.35.89.544.116.193.116 1.113-.228 2.08z"/></svg>
+            Chatear por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">CONTA<span>PRIME</span></div>
+    <p>© 2026 CONTAPRIME — Apoyo contable para pymes de Chile</p>
+    <p>+56 9 4211 4501</p>
+  </footer>
+
+  <!-- FLOATING WSP BUTTON -->
+  <a href="https://wa.me/56942114501" class="wsp-float" target="_blank" title="Escribir por WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="white"><path d="M16 0C7.163 0 0 7.163 0 16c0 2.823.738 5.471 2.027 7.775L.047 32l8.444-2.211A15.94 15.94 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm8.27 22.98c-.344.967-2.007 1.847-2.757 1.966-.749.119-1.682.169-2.714-.17a24.7 24.7 0 01-2.458-.91c-4.328-1.87-7.152-6.228-7.37-6.52-.216-.292-1.766-2.349-1.766-4.479 0-2.13 1.117-3.178 1.512-3.615.394-.436.86-.545 1.147-.545.285 0 .572.003.82.015.263.013.617-.1.965.737.36.864 1.22 2.994 1.327 3.21.107.215.18.467.035.755-.143.287-.215.466-.43.717-.215.252-.452.563-.645.756-.215.215-.44.448-.188.878.25.43 1.114 1.838 2.39 2.977 1.64 1.46 3.024 1.912 3.454 2.127.43.215.68.18.93-.108.25-.286 1.076-1.254 1.363-1.684.286-.43.573-.358 1.003-.215.43.143 2.73 1.29 3.2 1.524.465.234.774.35.89.544.116.193.116 1.113-.228 2.08z"/></svg>
+  </a>
+
+  <script>
+    // Intersection Observer para animaciones de scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Nav scroll effect
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      nav.style.background = window.scrollY > 60
+        ? 'rgba(15,23,42,0.97)'
+        : 'rgba(15,23,42,0.85)';
+    });
+  </script>
+</body>
+</html>
